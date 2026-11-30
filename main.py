@@ -6,16 +6,22 @@ Stdlib only. Deterministic: the output is a single fixed line.
 
 import os
 
-LINE = "fix: Friday's 5pm 'temporary' hotfix met Monday morning traffic and quit on the spot"
+LINE = "fix: Friday's 5pm 'temporary' hotfix met its first real user on Monday and immediately resigned"
 MAX_CHARS = 200
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= MAX_CHARS, (
-        f"line is {len(LINE)} chars, must be 1..{MAX_CHARS}"
+def validate(line: str) -> None:
+    assert 1 <= len(line) <= MAX_CHARS, (
+        f"line is {len(line)} chars, must be 1..{MAX_CHARS}"
     )
-    assert "\n" not in LINE, "entry must be exactly one line"
-    assert LINE == LINE.strip(), "entry must not have leading/trailing whitespace"
+    assert "\n" not in line, "entry must be exactly one line"
+    assert line == line.strip(), "entry must not have leading/trailing whitespace"
+    assert "  " not in line, "entry must not contain double spaces"
+    assert line.startswith("fix: "), "entry must use a conventional-commit prefix"
+
+
+def main() -> None:
+    validate(LINE)
     out_dir = os.environ.get("ENTRY_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
